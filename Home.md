@@ -8,7 +8,9 @@ so5extra (or so_5_extra in older docs) is a collection of extensions for [SObjec
 
 so5extra is being developed by [stiffstream](https://stiffstream.com) company.
 
-so5extra is distributed as dual-license product. The GNU Affero GPL v.3 license allows to use so5extra in open-source projects. The commercial license allows to use so5extra in proprietary closed-source projects. Please visit the [project page](https://stiffstream.com/en/products/so_5_extra.html) for more details.
+Since v.1.4.0 so5extra is distributed under BSD-3-CLAUSE license. It means that so5extra can be used in closed-source projects for free.
+
+Previous versions of so5extra were distributed under GNU Affero GPL v.3 license for open-source projects and commercial lisence for proprietary projects.  
 
 Until v.1.3 so5extra was developed on [SourceForge](https://sourceforge.net/projects/sobjectizer/). Since Aug 2019 the development of so5extra is moved to GitHub. Previous versions of so5extra can still be found on [SourceForge](https://sourceforge.net/projects/sobjectizer/files/sobjectizer/so_5_extra/).
 
@@ -16,6 +18,8 @@ Until v.1.3 so5extra was developed on [SourceForge](https://sourceforge.net/proj
 
 so5extra's documentation is splitted into separate sections, each of them contains the information related to the specific major so5extra's version.
 
-[so5extra-1.3 Documentation](so5extra-1.3-docs)
+* [so5extra-1.4 Documentation](so5extra-1.4-docs)
+* [so5extra-1.3 Documentation](so5extra-1.3-docs)
 
 Documentation for the previous versions of so5extra can be found in [Wiki on SourceForge](https://sourceforge.net/p/sobjectizer/wiki/so5extra%20Documentation/).
+
