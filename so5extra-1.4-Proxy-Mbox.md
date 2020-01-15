@@ -1,6 +1,6 @@
 # Purpose
 
-A `so_5::extra::mboxes::proxy` namespace containt tools for simplification of implementation of custom mboxes. Sometimes a new custom mbox requires an actual mbox for performing message-delivery functionality. For example:
+A `so_5::extra::mboxes::proxy` namespace contains tools for simplification of implementation of custom mboxes. Sometimes a new custom mbox requires an actual mbox for performing message-delivery functionality. For example:
 
 ```cpp
 class my_custom_mbox final : public so_5::abstract_message_box_t {
