@@ -116,7 +116,7 @@ An instance of `fixed_mbox_template_t` receives a set of destination mboxes in t
 
 The delivery process of a new message is stopped if an attempt to deliver the message to i-th destination leads to an exception. It means that if an instance of `fixed_mbox_template_t` has 5 destinations and an exception is thrown at attempt to deliver the message to 3rd destination then 4th and 5th destinations will not received that message.
 
-The `fixed_mbox_template_t` doesn't intercept exceptions thrown. In means that exception will go out from `do_deliver_message` method.
+The `fixed_mbox_template_t` doesn't intercept exceptions thrown. It means that exception will go out from `do_deliver_message` method.
 
 ## The Public Interface And make() Methods
 
