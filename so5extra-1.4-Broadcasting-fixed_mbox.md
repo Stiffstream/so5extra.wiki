@@ -259,8 +259,8 @@ The `fixed_mbox_template_t` doesn't support subscriptions. An attempt to subscri
 
 ### Delivery Filters Are Not Supported
 
-The 'fixed_mbox_template_t` doesn't support delivery filters. An attempt to set a delivery filter for a broadcasting mbox will lead to an exception.
+The `fixed_mbox_template_t` doesn't support delivery filters. An attempt to set a delivery filter for a broadcasting mbox will lead to an exception.
 
 ### Delivery Of Mutable Messages Is Prohibited
 
-The `fixed_mbox_template_t` is multi-producer/multi-consumer mbox. Because of that the delivery of mutable messages is prohibited. An attempt to send a mutable message will lead to an exception.
+The `fixed_mbox_template_t` is multi-producer/multi-consumer mbox. Because of that, the delivery of mutable messages is prohibited. An attempt to send a mutable message will lead to an exception.
