@@ -33,7 +33,7 @@ private:
 
 An instance of `asio_one_thread` dispatcher starts one worker thread and calls `asio::io_context::run()` on it. Then the dispatcher dispatches event handlers of all agents bound to the dispatcher via `asio::post()`. It means that Asio's `io_context` handles the agent's events just like any other Asio's events (like results of async IO-operations).
 
-The `asio_one_thread` closes and joins this work thread when the dispatcher is no more used (as well as result of SObjectizer Environment's shutdown).
+The `asio_one_thread` closes and joins this worker thread when the dispatcher is no more used (as well as result of SObjectizer Environment's shutdown).
 
 # How To Use
 
