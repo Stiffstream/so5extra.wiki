@@ -77,7 +77,6 @@ public:
    {
       // Create instance of collecting mbox.
       auto ready_mbox = child_started_mbox_t::make(
-            so_environment(),
             so_direct_mbox(),
             m_child_count);
 
@@ -527,7 +526,7 @@ public:
                // Create new collecting mbox for every book.
                // This prevents from collection of acks for different books
                // in one messages_collected instance.
-               store_ack_mbox_t::make(so_environment(), so_direct_mbox()));
+               store_ack_mbox_t::make(so_direct_mbox()));
 
          ++key;
       }
@@ -561,7 +560,7 @@ private:
       so_5::send<request_data_t>(m_command_mbox,
             key,
             // Create a new collecting mbox for this request.
-            data_mbox_t::make(so_environment(), so_direct_mbox()));
+            data_mbox_t::make(so_direct_mbox()));
    }
 
    void on_data(mhood_t<data_mbox_t::messages_collected_t> cmd)
