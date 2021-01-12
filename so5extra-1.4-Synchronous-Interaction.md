@@ -134,7 +134,7 @@ When `ask_value()` or `ask_op_value()` method of `request_reply_t<Q,A>` is calle
 * `ask_value()`/`ask_opt_value()` sleeps on the reply mchain waiting for the reply. If reply is received it will be returned. If not then `ask_value()` throws an exception and `ask_opt_value()` returns an empty `std::optional`;
 * when `make_reply()` is called on `request_reply_t<Q,A>` object then a new instance of `A` type is created. Then this instance is sent to the reply mchain.
 
-Note that the destructor of `request_reply_t<Q,A>` closes the reply mchain. It means that if the `request_reply_t` message won't be handled the reply mchain will be automatically called and this will awaken `ask_value()`/`ask_opt_value()`.
+Note that the destructor of `request_reply_t<Q,A>` closes the reply mchain. It means that if the `request_reply_t` message won't be handled the reply mchain will be automatically closed and this will awaken `ask_value()`/`ask_opt_value()`.
 
 Note that `request_reply()` and `request_opt_value()` are just shotcuts for `ask_value()` and `ask_opt_value()` methods. Because of that `request_reply()` and `request_opt_value()` work as described above.
 
