@@ -1,6 +1,6 @@
 # Purpose
 
-## A Problem
+## Problem
 
 Suppose there is an agent which collects some data from an external device (like a temperature sensor) and publishes this data on a regular basis. Something like that:
 
