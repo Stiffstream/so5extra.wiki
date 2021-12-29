@@ -135,7 +135,7 @@ auto disp = so_5::extra::disp::asio_one_thread::make_dispatcher<
 
 The type `so_5::extra::disp::asio_one_thread::default_traits_t` is empty at the moment. It wasn't empty in so5extra-1.4, but its content was removed during the development of v.1.5.0. Because `default_traits_t` is empty and the implementation of asio_one_thread dispatcher doesn't take anything from it, there is no sense to specify a custom traits type (at the current moment).
 
-The type `so_5::extra::disp::asio_one_thread::default_traits_t` is kept empty just to have a possibility to extend it in future versions.
+Despite the fact that the type `so_5::extra::disp::asio_one_thread::default_traits_t` it empty it is kept here to have a possibility to extend it in future versions.
 
 # Custom Thread Type
 
