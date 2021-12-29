@@ -120,7 +120,7 @@ In such case `asio_one_thread` won't control lifetime of `io_context` instance. 
 
 # Custom Traits
 
-`asio_one_thread` is implemented by template-classes which behaviour is contrilled by specific traits. By default `default_traits_t` is used as traits type. It means that a call:
+`asio_one_thread` is implemented by template-classes which behaviour is controlled by specific traits. By default `default_traits_t` is used as traits type. It means that a call:
 
 ```cpp
 auto disp = so_5::extra::disp::asio_one_thread::make_dispatcher(...);
@@ -133,99 +133,11 @@ auto disp = so_5::extra::disp::asio_one_thread::make_dispatcher<
         so_5::extra::disp::asio_one_thread::default_traits_t>(...);
 ```
 
-A user can specify its own traits type:
+The type `so_5::extra::disp::asio_one_thread::default_traits_t` is empty at the moment. It wasn't empty in so5extra-1.4, but its content was removed during the development of v.1.5.0. Because `default_traits_t` is empty and the implementation of asio_one_thread dispatcher doesn't take anything from it, there is no sense to specify a custom traits type (at the current moment).
 
-```cpp
-struct my_traits {
-    ... // Some stuff
-};
-...
-auto disp = so_5::extra::disp::asio_one_thread::make_dispatcher<my_traits>(...);
-```
+The type `so_5::extra::disp::asio_one_thread::default_traits_t` is kept empty just to have a possibility to extend it in future versions.
 
-## Requirements For Custom Traits Type
+# Custom Thread Type
 
-A custom traits type must be a type which defines the following internals types:
-
-* `thread_type`. A type of thread class which must be used by `asio_one_thread` dispatcher for creation of worker thread.
-
-For example:
-
-```cpp
-struct my_traits {
-    using thread_type = my_custom_type;
-};
-```
-
-## Custom Thread Type
-
-`std::thread` is used as a class for working with threads by default. But a user can specify its own custom thread type via name `thread_type` in a custom traits type.
-
-A custom thread type must be a class which looks like:
-
-```cpp
-class custom_thread_type {
-public :
-    // Must provide this constructor.
-    // F -- is a type of functional object which can be converted
-    // into std::function<void()>.
-    template<typename F>
-    custom_thread_type(F && f) {...}
-
-    // Destructor must join thread if it is not joined yet.
-    ~custom_thread_type() noexcept {...}
-
-    // The same semantic like std::thread::join.
-    void join() noexcept {...}
-};
-```
-
-This class doesn't need to be DefaultConstructible, CopyConstructible, MoveConstructible, Copyable or Moveable.
-
-Sometimes the constructor of custom thread type requires some additional arguments. For example:
-
-```cpp
-class my_pthread_wrapper {
-   pthread_t thread_;
-   std::string instance_name_;
-   ...
-
-public:
-   template<typename F>
-   my_pthread_wrapper(
-         F && f,
-         int priority,
-         std::string instance_name,
-         std::size_t stack_size)
-      : instance_name_{std::move(instance_name)}
-   {
-      pthread_attr_t attr;
-      pthread_attr_init(&attr);
-      // Setting up 'priority' and `stack_size` to attr.
-      ...
-
-      // Launching a new thread.
-      int rc = pthread_create(&thread_, &attr, ...);
-      ...
-   }
-   ...
-};
-
-struct my_pthread_traits {
-   using thread_type = my_pthread_wrapper;
-};
-```
-
-Then those additional parameters should be passed to the `make_dispatcher` function:
-
-```cpp
-using namespace so_5::extra::disp::asio_one_thread;
-auto disp = make_dispatcher<my_pthread_traits>(
-   env,
-   "my-asio-disp",
-   disp_params{}.use_own_io_context(),
-   // Those parameters will be passed as additional arguments
-   // to the my_pthread_wrapper's constructors.
-   2, "my-pthread", 8192);
-```
+If a user wants to use custom thread type with asio_one_thread dispatcher then he/she has to use the standard SObjectizer's mechanism with `abstract_work_thread_t`/`abstract_work_thread_factory_t` interfaces. That mechanism was introduced in SObjectizer-5.7.3 and so5exta-1.5 utilizes it.
 
