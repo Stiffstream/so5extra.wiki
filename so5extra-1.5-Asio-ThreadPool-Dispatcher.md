@@ -244,51 +244,10 @@ auto disp = so_5::extra::disp::asio_thread_pool::make_dispatcher<
         so_5::extra::disp::asio_thread_pool::default_traits_t>(...);
 ```
 
-A user can specify its own traits type:
+The type `so_5::extra::disp::asio_thread_pool::default_traits_t` is empty at the moment. It wasn't empty in so5extra-1.4, but its content was removed during the development of v.1.5.0. Because `default_traits_t` is empty and the implementation of asio_thread_pool dispatcher doesn't take anything from it, there is no sense to specify a custom traits type (at the current moment).
 
-```cpp
-struct my_traits {
-    ... // Some stuff
-};
-...
-auto disp = so_5::extra::disp::asio_thread_pool::make_dispatcher<my_traits>(...);
-```
+Despite the fact that the type `so_5::extra::disp::asio_thread_pool::default_traits_t` it empty it is kept here to have a possibility to extend it in future versions.
 
-## Requirements For Custom Traits Type
+# Custom Thread Type
 
-A custom traits type must be a type which defines the following internals types:
-
-* `thread_type`. A type of thread class which must be used by `asio_thread_pool` dispatcher for creation of worker thread.
-
-For example:
-
-```cpp
-struct my_traits {
-    using thread_type = my_custom_type;
-};
-```
-
-## Custom Thread Type
-
-`std::thread` is used as a class for working with threads by default. But a user can specify its own custom thread type via name `thread_type` in a custom traits type.
-
-A custom thread type must be a class which looks like:
-
-```cpp
-class custom_thread_type {
-public :
-    // Must provide this constructor.
-    // F -- is a type of functional object which can be converted
-    // into std::function<void()>.
-    template<typename F>
-    custom_thread_type(F && f) {...}
-
-    // Destructor must join thread if it is not joined yet.
-    ~custom_thread_type() noexcept {...}
-
-    // The same semantic like std::thread::join.
-    void join() noexcept {...}
-};
-```
-
-This class doesn't need to be DefaultConstructible, CopyConstructible, MoveConstructible, Copyable or Moveable.
+If a user wants to use custom thread type with asio_one_thread dispatcher then he/she has to use the standard SObjectizer's mechanism with `abstract_work_thread_t`/`abstract_work_thread_factory_t` interfaces. That mechanism was introduced in SObjectizer-5.7.3 and so5exta-1.5 utilizes it.
