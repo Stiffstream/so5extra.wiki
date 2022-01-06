@@ -11,6 +11,10 @@
 
 ## Unique-Subscribers Mbox and Delivery Filters
 
+The delivery filters are not supported for unique-subscribers mboxes. It's because the current version of SObjectizer doesn't support delivery filters for MPSC mboxes, and unique-subscribers mbox is a kind of MPSC mbox.
+
+An attempt to set a delivery filter for a unique-subscribers mbox will lead to an exception.
+
 # make_mbox Template Function
 
 `make_mbox` function that is used for creation of unique-subscribers mbox instance is a template function with the following signature:
