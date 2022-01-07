@@ -16,8 +16,9 @@ Until v.1.3 so5extra was developed on [SourceForge](https://sourceforge.net/proj
 
 # so5extra's Documentation
 
-so5extra's documentation is splitted into separate sections, each of them contains the information related to the specific major so5extra's version.
+so5extra's documentation is split into separate sections, each of them contains the information related to the specific major so5extra's version.
 
+* [so5extra-1.5 Documentation](so5extra-1.5-docs)
 * [so5extra-1.4 Documentation](so5extra-1.4-docs)
 * [so5extra-1.3 Documentation](so5extra-1.3-docs)
 
