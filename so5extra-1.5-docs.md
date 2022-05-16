@@ -4,11 +4,11 @@ This page contains documentation for so5extra v.1.5
 
 # Obtaining And Building
 
-The actual information about obtaining and using of so5extra can be found in [README.md](https://github.com/Stiffstream/so5extra/blob/v.1.5.0/README.md). Please look to that file for detailed information.
+The actual information about obtaining and using of so5extra can be found in [README.md](https://github.com/Stiffstream/so5extra/blob/v.1.5.1/README.md). Please look to that file for detailed information.
 
 # What's New?
 
-[v.1.5.0](v.1.5.0)
+[v.1.5.1](v.1.5.1), [v.1.5.0](v.1.5.0)
 
 # Tutorials
 
