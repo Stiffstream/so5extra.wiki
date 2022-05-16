@@ -95,9 +95,9 @@ int main()
 
 ## Unique-Subscribers Mbox and Delivery Filters
 
-The delivery filters are not supported for unique-subscribers mboxes. It's because the current version of SObjectizer doesn't support delivery filters for MPSC mboxes, and unique-subscribers mbox is a kind of MPSC mbox.
+Since v.1.5.1 delivery filters are supported for unique-subscribers mboxes.
 
-An attempt to set a delivery filter for a unique-subscribers mbox will lead to an exception.
+Please note, that `so_5::agent_t::so_set_delivery_filter_for_mutable_msg` has to be used for filtering mutable messages.
 
 # make_mbox Template Function
 
