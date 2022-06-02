@@ -161,7 +161,7 @@ auto mpmc_mbox = make_mbox<my_message>(
 
 auto mpsc_mbox_for_immutable = make_mbox<my_message>(
   env, notification_mbox, so_5::mbox_type_t::multi_producer_single_consumer);
-auto mpsc_mbox_for_immutable = make_mbox< so_5::mutable_msg<my_message> >(
+auto mpsc_mbox_for_mutable = make_mbox< so_5::mutable_msg<my_message> >(
   env, notification_mbox, so_5::mbox_type_t::mutil_producer_single_consumer);
 ```
 
