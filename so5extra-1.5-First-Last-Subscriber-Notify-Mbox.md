@@ -29,6 +29,62 @@ Very simple usage of unique-subscribers mbox can look like this:
 
 #include <so_5/all.hpp>
 
+namespace notifications_ns = so_5::extra::mboxes::first_last_subscriber_notification;
+
+//
+// Data producer part.
+//
+
+// Message to be used for data spreading.
+struct msg_data final : public so_5::message_t {...};
+
+// Agent that produces the data.
+class data_producer final : public so_5::agent_t
+{
+  // State in that the agent waits the first consumer.
+  state_t st_wait_consumers{this};
+  // State in that the agent produces data.
+  state_t st_consumers_connected{this};
+
+  // Mbox for data spreading. Will be created in the constructor.
+  const so_5::mbox_t data_mbox_;
+
+public:
+  data_producer(context_t & ctx)
+    : so_5::agent_t{std::move(ctx)}
+    , data_mbox_t{ // A new mbox has to be created.
+        // New mbox will be used for msg_data messages...
+        notifications_ns::make_mbox<msg_data>(
+          so_environment(),
+          // Agent's direct mbox for notifications.
+          so_direct_mbox(),
+          // This is MPMC mbox.
+          so_5::mbox_type_t::multi_producer_multi_consumer )
+      }
+  {}
+
+  // Access to data mbox.
+  [[nodiscard]]
+  const so_5::mbox_t &
+  data_mbox() const noexcept { return data_mbox_; }
+
+  void so_define_agent() override
+  {
+    st_wait_consumers
+      .event([this](mhood_t<notifications_ns::msg_first_subscriber>) {
+          st_consumers_connected.activate();
+        });
+
+    st_consumers_connected
+      .on_enter([]{ ... /* turn data acquisition on */ })
+      .on_exit([]{ ... /* turn data acquisition off */ })
+      .event([this](mhood_t<notifications_ns::msg_last_subscriber>) {
+          st_no_consumers.activate();
+        });
+  }
+  ...
+};
+
 ```
 
 ## First-Last-Subscriber-Notification Mbox is Bound to a Single Message Type
