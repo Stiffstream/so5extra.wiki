@@ -147,6 +147,24 @@ auto data_mbox = make_mbox< so_5::mutable_msg<my_message> >(
 
 ## First-Last-Subscriber-Notification Mbox as MPMC or MPSC mbox
 
+An instance of first-last-subscriber-notification mbox can be created as MPMC or MPSC mbox. It's specified by a parameter to `make_mbox` function.
+
+If a mbox is created as MPMC mbox then multiple consumers can make simultaneous subscriptions, but mutable messages can't be sent to such mbox.
+
+If a mbox is created as MPSC mbox then only one consumer can make a subscription (or set a delivery filter) and mutable messages are enabled.
+
+```cpp
+using namespace so_5::extra::mboxes::first_last_subscriber_notification;
+
+auto mpmc_mbox = make_mbox<my_message>(
+  env, notification_mbox, so_5::mbox_type_t::multi_producer_multi_consumer);
+
+auto mpsc_mbox_for_immutable = make_mbox<my_message>(
+  env, notification_mbox, so_5::mbox_type_t::multi_producer_single_consumer);
+auto mpsc_mbox_for_immutable = make_mbox< so_5::mutable_msg<my_message> >(
+  env, notification_mbox, so_5::mbox_type_t::mutil_producer_single_consumer);
+```
+
 ## First-Last-Subscriber-Notification Mbox and Delivery Filters
 
 Delivery filters are supported, even if first-last-subscriber-notification mbox is used as MPSC mbox.
