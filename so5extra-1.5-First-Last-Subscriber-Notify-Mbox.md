@@ -135,6 +135,17 @@ so_5::send<another_message>(data_mbox, ...);
 so_5::send< so_5::mutable_msg<my_message> >(data_mbox, ...); 
 ```
 
+Note that the type checking is performed at run-time (it can't be applied at compile-time), so additional care should be taken when a first-last-subscriber-notification mbox is used for delayed/periodic messages. For example, this code will lead to the termination of the whole application:
+
+```cpp
+using namespace so_5::extra::mboxes::first_last_subscriber_notification;
+auto data_mbox = make_mbox<my_message>(...);
+
+so_5::send_delayed<another_message>(data_mbox, 100ms, ...); // (1)
+```
+
+The call to `send_delayed` successes at (1), because there wouldn't an actual delivering of the message to the target mbox. The delivering will be applied some time later at the context of SObjectizer's timer thread. And exception thrown in that context will terminate the whole application because delivery-related exceptions are prohibited here.
+
 If a mutable message has to be sent to first-last-subscriber-notification mbox then the mbox should be created for mutable message:
 
 ```cpp
