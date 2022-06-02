@@ -52,7 +52,7 @@ class data_producer final : public so_5::agent_t
 public:
   data_producer(context_t & ctx)
     : so_5::agent_t{std::move(ctx)}
-    , data_mbox_t{ // A new mbox has to be created.
+    , data_mbox_{ // A new mbox has to be created.
         // New mbox will be used for msg_data messages...
         notifications_ns::make_mbox<msg_data>(
           so_environment(),
@@ -83,6 +83,14 @@ public:
         });
   }
   ...
+
+private:
+  ...
+  void on_data_ready()
+  {
+    // Sending a new portion of data.
+    so_5::send<msg_data>(data_mbox_, ...);
+  }
 };
 
 ```
