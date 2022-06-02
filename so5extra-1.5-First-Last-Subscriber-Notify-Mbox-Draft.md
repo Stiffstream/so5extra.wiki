@@ -118,6 +118,33 @@ public:
 
 ## First-Last-Subscriber-Notification Mbox is Bound to a Single Message Type
 
+An instance of first-last-subscriber-notification mbox can only be used with just one message type. That type is specified as template parameter to `make_mbox` factory function. An attempt to send a message of a different type will lead to an exception from `send` function:
+
+```cpp
+using namespace so_5::extra::mboxes::first_last_subscriber_notification;
+auto data_mbox = make_mbox<my_message>(
+  env, notification_mbox, so_5::mbox_type_t::multi_producer_multi_consumer);
+
+// OK.
+so_5::send<my_message>(data_mbox, ...);
+
+// Error. A message of different type.
+so_5::send<another_message>(data_mbox, ...);
+
+// Error. Mutable my_message is treated as a different type.
+so_5::send< so_5::mutable_msg<my_message> >(data_mbox, ...); 
+```
+
+If a mutable message has to be sent to first-last-subscriber-notification mbox then the mbox should be created for mutable message:
+
+```cpp
+using namespace so_5::extra::mboxes::first_last_subscriber_notification;
+auto data_mbox = make_mbox< so_5::mutable_msg<my_message> >(
+  env, notification_mbox,
+  // NOTE: it's MPSC mbox, mutable messages can't be sent to MPMC mboxes.
+  so_5::mbox_type_t::multi_producer_single_consumer);
+```
+
 ## First-Last-Subscriber-Notification Mbox as MPMC or MPSC mbox
 
 ## First-Last-Subscriber-Notification Mbox and Delivery Filters
