@@ -93,6 +93,27 @@ private:
   }
 };
 
+//
+// Data consumer part
+//
+
+class data_consumer final : public so_5::agent_t
+{
+  const so_5::mbox_t data_mbox_;
+
+public:
+  data_consumer(context_t ctx, so_5::mbox_t data_mbox)
+    : so_5::agent_t{std::move(ctx)}
+    , data_mbox_{std::move(data_mbox)}
+  {}
+
+  void so_define_agent() override
+  {
+    // It's necessary to subscribe only.
+    so_subscribe(data_mbox_).event([](mhood_t<msg_data> cmd) { ... });
+  }
+  ...
+};
 ```
 
 ## First-Last-Subscriber-Notification Mbox is Bound to a Single Message Type
