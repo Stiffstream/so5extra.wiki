@@ -182,13 +182,31 @@ Delivery filters are supported, even if first-last-subscriber-notification mbox 
 
 Please note, that `so_5::agent_t::so_set_delivery_filter_for_mutable_msg` has to be used for filtering mutable messages.
 
-# make_mbox Template Function
+# make_multi_consumer_mbox, make_single_consumer_mbox, and make_mbox Template Functions
 
-`make_mbox` function that is used for creation of first-last-subscriber-notification mbox instance is a template function with the following signature:
+There are two main functions for the creation of first-last-subscriber-notification mbox:
+
+```c++
+// Creates a multi-producer/multi-consumer mbox.
+template< typename Msg_Type, typename Lock_Type = std::mutex >
+[[nodiscard]] mbox_t
+make_multi_producer_mbox(
+   environment_t & env,
+   const so_5::mbox_t & notification_mbox );
+
+// Creates a multi-producer/single-consumer mbox.
+template< typename Msg_Type, typename Lock_Type = std::mutex >
+[[nodiscard]] mbox_t
+make_single_producer_mbox(
+   environment_t & env,
+   const so_5::mbox_t & notification_mbox );
+```
+
+Both are just thin wrappers around `make_mbox` function that is actually used for creation of first-last-subscriber-notification mbox instance. It is also a template function with the following signature:
 
 ```cpp
 template< typename Msg_Type, typename Lock_Type = std::mutex >
-mbox_t
+[[nodiscard]] mbox_t
 make_mbox(
    environment_t & env,
    const so_5::mbox_t & notification_mbox,
