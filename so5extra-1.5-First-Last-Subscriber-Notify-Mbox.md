@@ -190,14 +190,14 @@ There are two main functions for the creation of first-last-subscriber-notificat
 // Creates a multi-producer/multi-consumer mbox.
 template< typename Msg_Type, typename Lock_Type = std::mutex >
 [[nodiscard]] mbox_t
-make_multi_producer_mbox(
+make_multi_consumer_mbox(
    environment_t & env,
    const so_5::mbox_t & notification_mbox );
 
 // Creates a multi-producer/single-consumer mbox.
 template< typename Msg_Type, typename Lock_Type = std::mutex >
 [[nodiscard]] mbox_t
-make_single_producer_mbox(
+make_single_consumer_mbox(
    environment_t & env,
    const so_5::mbox_t & notification_mbox );
 ```
