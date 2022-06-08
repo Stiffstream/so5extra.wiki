@@ -22,7 +22,7 @@ It also means that the data producer has no need to hold a list of subscriber. A
 
 ## Usage Example
 
-Very simple usage of unique-subscribers mbox can look like this:
+Very simple usage of first-last-subscriber-notification mbox can look like this:
 
 ```cpp
 #include <so_5_extra/mboxes/first_last_subscriber_notification.hpp>
