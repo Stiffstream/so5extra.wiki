@@ -156,6 +156,31 @@ auto mbox = so_5::extra::mboxes::composite::multi_consumer_builder(
 
 ## What To Do With Messages Of Unknown Type?
 
+Because all messages to be handled by a composite mbox have to be described there is a question: what to do with a message of unknown type?
+
+There are several policies that can be applied. A user has to specify the policy at the definition of composite-mbox. Once specified the policy can't be changed.
+
+At the moment composite-mbox supports the following policies.
+
+**Redirection to the default destination**. A user specified a mbox that will be used as the default destination: all messages of unknown types will be redirected to that mbos (subscription attempts and attempts to set a delivery filter will be redirected as well).
+
+A composite-mbox with the default destination can be seen this way:
+
+![](img/composite-mbox-default-dest.png)
+
+Usage example:
+
+```c++
+auto default_dest = env.create_mbox();
+auto mbox = so_5::extra::mboxes::composite::multi_consumer_builder(
+    so_5::extra::mboxes::composite::redirect_to_if_not_found(default_dest))
+  .add<M1>(first_mbox)
+  .add<M2>(second_mbox)
+  .make(env);
+```
+
+An attempt to make a subscription to a message of type M3, an attempt to set a delivery filter for a message of type M3, an attempt to send a message of type M3 will be redirected to default_dest mbox.
+
 ## Composite-mbox As MPMC Or MPSC Mbox
 
 An instance of composite mbox can be created as MPMC or MPSC mbox. It's specified by a parameter to `mbox_builder` function.
