@@ -140,6 +140,20 @@ env.introduce_coop([](so_5::coop_t & coop) {
 
 ## Every Destination Is Bound To A Distinct Message Type
 
+Composite-mbox has a major limitation: all message types that are served by composite-mbox have to be described and only one destination can be set for a distinct message type.
+
+It means that a run-time error in the form of `so_5::exception_t` will be raised in such a case at the point (1):
+
+```c++
+auto mbox = so_5::extra::mboxes::composite::multi_consumer_builder(
+    so_5::extra::mboxes::composite::throw_if_not_found())
+  // Define a destination for M1 message type.
+  .add<M1>(first_mbox)
+  // Try to add another destination for the M1 message type.
+  .add<M1>(second_mbox) // (1) An exception will be thrown here.
+  ...
+```
+
 ## What To Do With Messages Of Unknown Type?
 
 ## Composite-mbox As MPMC Or MPSC Mbox
