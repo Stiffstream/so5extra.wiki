@@ -233,6 +233,31 @@ auto mpsc = so_5::extra::mboxes::composite::single_consumer_builder(...)
   .make(env);
 ```
 
+MPSC mbox allows delivery of mutable messages. It means that MPSC mbox allows to write code like that:
+
+```c++
+// MPSC mbox.
+auto mpsc = so_5::extra::mboxes::composite::single_consumer_builder(...)
+  .add<M1>(first_mbox)
+  // Note that M1 and mutable_msg<M1> are different message types.
+  .add< so_5::mutable_msg<M1> >(first_mbox)
+  .add<M2>(second_mbox)
+  .add< so_5::mutable_msg<M2> >(third_mbox)
+  .make(env);
+```
+
+If a composite-mbox is being created as a MPSC mbox then MPMC mboxes can be added as destinations, but for immutable messages only. For example:
+
+```c++
+auto mpmc_dest = env.create_mbox(); // MPMC mbox created.
+
+// MPSC composite-mbox.
+auto mpsc = so_5::extra::mboxes::composite::single_consumer_builder(...)
+  .add<M1>(mpmc_dest) // OK, M1 is an immutable message.
+  .add< so_5::mutable_msg<M1> >(mpmc_dest) // ERROR! An exception will be thrown.
+  .make(env);
+```
+
 ## Composite-mbox And Delivery Filters
 
 # multi_consumer_builder, single_consumer_builder, And mbox_builder Functions
