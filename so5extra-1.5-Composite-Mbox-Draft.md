@@ -73,23 +73,64 @@ private:
 // Data consumer part
 //
 
+// All agents receive messages/signals from their direct mboxes.
+
 class data_consumer final : public so_5::agent_t
 {
-  const so_5::mbox_t data_mbox_;
-
 public:
-  data_consumer(context_t ctx, so_5::mbox_t data_mbox)
-    : so_5::agent_t{std::move(ctx)}
-    , data_mbox_{std::move(data_mbox)}
-  {}
-
+  ...
   void so_define_agent() override
   {
-    // It's necessary to subscribe only.
-    so_subscribe(data_mbox_).event([](mhood_t<msg_data> cmd) { ... });
+    so_subscribe_self.event([](mhood_t<msg_data> cmd) { ... });
   }
   ...
 };
+
+class statuses_consumer final : public so_5::agent_t
+{
+public:
+  ...
+  void so_define_agent() override
+  {
+    so_subscribe_self()
+      .event([](mhood_t<msg_generation_started>) {...})
+      .event([](mhood_t<msg_generation_finished>) {...});
+  }
+};
+
+class stats_consumer final : public so_5::agent_t
+{
+public:
+  ...
+  void so_define_agent() override
+  {
+    so_subscribe_self().event([](mhood_t<msg_generation_stats>) {...});
+  }
+};
+
+...
+// Creation of producer and consumers.
+env.introduce_coop([](so_5::coop_t & coop) {
+    // Create consumers.
+    auto data_consumer_mbox = coop.make_agent<data_consumer>(...)->so_direct_mbox();
+    auto statuses_consumer_mbox = coop.make_agent<statuses_consumer>(...)->so_direct_mbox();
+    auto stats_consumer_mbox = coop.make_agent<stats_consumer>(...)->so_direct_mbox();
+
+    // Mbox to be used for data distribution.
+    auto distribution_mbox =
+      // Use MPMC mbox because all messages are sent as immutable.
+      composite_ns::multi_consumer_builder(composite_ns::throw_if_not_found())
+        // Destinations.
+        .add<msg_data>(data_consumer_mbox)
+        .add<msg_generation_started>(statuses_consumer_mbox)
+        .add<msg_generation_finished>(statuses_consumer_mbox)
+        .add<msg_generation_stats>(stats_consumer_mbox)
+        // Build the mbox.
+        make(coop.environment());
+
+    // Data generator can be created now.
+    coop.make_agent<data_producer>(distribution_mbox);
+  });
 ```
 
 ## Every Destination is Bound to a Distinct Message Type
