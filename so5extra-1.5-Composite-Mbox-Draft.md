@@ -11,11 +11,11 @@ A new mbox added in v1.5.2 provides a solution to that problem in form of compos
 Very simple usage of composite-mbox mbox can look like this:
 
 ```cpp
-#include <so_5_extra/mboxes/first_last_subscriber_notification.hpp>
+#include <so_5_extra/mboxes/composite.hpp>
 
 #include <so_5/all.hpp>
 
-namespace notifications_ns = so_5::extra::mboxes::first_last_subscriber_notification;
+namespace composite_ns = so_5::extra::mboxes::composite;
 
 //
 // Data producer part.
@@ -23,59 +23,49 @@ namespace notifications_ns = so_5::extra::mboxes::first_last_subscriber_notifica
 
 // Message to be used for data spreading.
 struct msg_data final : public so_5::message_t {...};
+// Message to be used for reporting statistics.
+struct msg_generation_stats final : public so_5::message_t {...};
+// Signals to be used for updating status.
+struct msg_generation_started final : public so_5::message_t {...};
+struct msg_generation_finished final : public so_5::message_t {...};
 
 // Agent that produces the data.
 class data_producer final : public so_5::agent_t
 {
-  // State in that the agent waits the first consumer.
-  state_t st_wait_consumers{this};
-  // State in that the agent produces data.
-  state_t st_consumers_connected{this};
+  // Signal for data generation.
+  struct msg_generate final : public so_5::signal_t {};
 
-  // Mbox for data spreading. Will be created in the constructor.
-  const so_5::mbox_t data_mbox_;
+  // Mbox for data spreading.
+  const so_5::mbox_t distribution_mbox_;
+
+  // Timer for data generation.
+  so_5::timer_id_t generation_timer_;
 
 public:
-  data_producer(context_t & ctx)
+  data_producer(context_t & ctx, so_5::mbox_t distribution_mbox)
     : so_5::agent_t{std::move(ctx)}
-    , data_mbox_{ // A new mbox has to be created.
-        // New mbox will be used for msg_data messages...
-        notifications_ns::make_mbox<msg_data>(
-          so_environment(),
-          // Agent's direct mbox for notifications.
-          so_direct_mbox(),
-          // This is MPMC mbox.
-          so_5::mbox_type_t::multi_producer_multi_consumer )
-      }
+    , distribution_mbox_{std::move(distribution_mbox)}
   {}
 
-  // Access to data mbox.
-  [[nodiscard]]
-  const so_5::mbox_t &
-  data_mbox() const noexcept { return data_mbox_; }
-
-  void so_define_agent() override
-  {
-    st_wait_consumers
-      .event([this](mhood_t<notifications_ns::msg_first_subscriber>) {
-          st_consumers_connected.activate();
-        });
-
-    st_consumers_connected
-      .on_enter([]{ ... /* turn data acquisition on */ })
-      .on_exit([]{ ... /* turn data acquisition off */ })
-      .event([this](mhood_t<notifications_ns::msg_last_subscriber>) {
-          st_no_consumers.activate();
-        });
-  }
   ...
+  void so_evt_start() override
+  {
+    generation_timer_ = so_5::send_periodic<msg_generate>(*this);
+    ...
+  }
 
 private:
   ...
-  void on_data_ready()
+  void evt_generate(mhood_t<msg_generate>)
   {
-    // Sending a new portion of data.
-    so_5::send<msg_data>(data_mbox_, ...);
+    // Generate the next portion of data and related messages.
+    // NOTE: all messages are sent to the same mbox.
+    so_5::send<msg_generation_started>(distribution_mbox_);
+    ...
+    so_5::send<msg_data>(distribution_mbox_, ...);
+    so_5::send<msg_generation_finished>(distribution_mbox_);
+    ...
+    so_5::send<msg_generation_stats>(distribution_mbox_, ...);
   }
 };
 
@@ -102,8 +92,7 @@ public:
 };
 ```
 
-## First-Last-Subscriber-Notification Mbox is Bound to a Single Message Type
-
+## Every Destination is Bound to a Distinct Message Type
 
 ## Composite Mbox as MPMC or MPSC mbox
 
