@@ -1,5 +1,10 @@
 # The Problem
 
+Suppose we have an agent-producer that sends messages of different types (e.g. M1 and M2) to a single mbox. And we want to implement different strategies for delivering those messages to actual handlers. For example, we want to have a round_robin mbox for M1 messages, and retained_msg for M2 messages.
+
+The problem is that instances of round_robin and retained_msg mboxes will be separate mboxes, but our producer sends all messages to just one mbox.
+
+So we need some kind of facade mbox that will hide our round_robin and retained_msg mboxes under the hood.
 
 # The Solution
 
