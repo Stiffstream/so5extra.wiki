@@ -217,7 +217,21 @@ auto mbox = so_5::extra::mboxes::composite::multi_consumer_builder(
 
 ## Composite-mbox As MPMC Or MPSC Mbox
 
-An instance of composite mbox can be created as MPMC or MPSC mbox. It's specified by a parameter to `mbox_builder` function.
+An instance of composite mbox can be created as MPMC or MPSC mbox. It's specified by a parameter to `mbox_builder` function. Or `multi_consumer_builder`/`single_consumer_builder` can be used as a more convenient variant:
+
+```c++
+// MPMC mbox.
+auto mpmc = so_5::extra::mboxes::composite::multi_consumer_builder(...)
+  .add<M1>(first_mbox)
+  .add<M2>(second_mbox)
+  .make(env);
+
+// MPSC mbox.
+auto mpsc = so_5::extra::mboxes::composite::single_consumer_builder(...)
+  .add<M1>(first_mbox)
+  .add<M2>(second_mbox)
+  .make(env);
+```
 
 ## Composite-mbox And Delivery Filters
 
