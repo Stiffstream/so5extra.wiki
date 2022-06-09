@@ -260,6 +260,8 @@ auto mpsc = so_5::extra::mboxes::composite::single_consumer_builder(...)
 
 ## Composite-mbox And Delivery Filters
 
+Because composite-mbox doesn't process subscriptions and delivery filters itself and delegates the corresponding calls to destination mboxes the support of delivery filters depends on the destination. If a destination mbox supports delivery filters then an attempt to set a delivery filter will be successful. Otherwise an exception will be thrown by the destination mbox.
+
 # multi_consumer_builder, single_consumer_builder, And mbox_builder Functions
 
 There are two main functions for the creation of composite mbox builder:
