@@ -162,7 +162,9 @@ There are several policies that can be applied. A user has to specify the policy
 
 At the moment composite-mbox supports the following policies.
 
-**Redirection to the default destination**. A user specified a mbox that will be used as the default destination: all messages of unknown types will be redirected to that mbos (subscription attempts and attempts to set a delivery filter will be redirected as well).
+### Redirection To The Default Destination
+
+A user specified a mbox that will be used as the default destination: all messages of unknown types will be redirected to that mbos (subscription attempts and attempts to set a delivery filter will be redirected as well).
 
 A composite-mbox with the default destination can be seen this way:
 
@@ -180,6 +182,38 @@ auto mbox = so_5::extra::mboxes::composite::multi_consumer_builder(
 ```
 
 An attempt to make a subscription to a message of type M3, an attempt to set a delivery filter for a message of type M3, an attempt to send a message of type M3 will be redirected to default_dest mbox.
+
+### Throwing An Exception
+
+An exception will be thrown at an attempt to subscribe to messages of unknown type, at an attempt to set a delivery filter for messages of unknown type, at an attempt to send a message of unknown type.
+
+Usage example:
+
+```c++
+auto default_dest = env.create_mbox();
+auto mbox = so_5::extra::mboxes::composite::multi_consumer_builder(
+    so_5::extra::mboxes::composite::throw_if_not_found())
+  .add<M1>(first_mbox)
+  .add<M2>(second_mbox)
+  .make(env);
+```
+
+### Dropping A Message.
+
+An attempt to subscribe to messages of unknown type or an attempt to set a delivery filter for messages of unknown type will silently be ignored.
+
+A message of unknown type will silently be ignored during delivery (sending).
+
+Usage example:
+
+```c++
+auto default_dest = env.create_mbox();
+auto mbox = so_5::extra::mboxes::composite::multi_consumer_builder(
+    so_5::extra::mboxes::composite::drop_if_not_found())
+  .add<M1>(first_mbox)
+  .add<M2>(second_mbox)
+  .make(env);
+```
 
 ## Composite-mbox As MPMC Or MPSC Mbox
 
