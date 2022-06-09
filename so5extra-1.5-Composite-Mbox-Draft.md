@@ -8,8 +8,11 @@ So we need some kind of facade mbox that will hide our round_robin and retained_
 
 # The Solution
 
-A new mbox added in v1.5.2 provides a solution to that problem in form of composite-mbox:
+A new mbox added in v1.5.2 provides a solution to that problem in the form of composite-mbox. That mbox can be seen as a dictionary of several independent mboxes with message type as a key.
 
+For example, we can have an instance of round_robin mbox and set that mbox as the destination for messages of type M1. And we can also have an instance of retained_msg mbox that is used as the destination for messages of type M2.
+
+When a message of type M1 is being sent to a composite-mbox it will seek for a destination for M1 type and will find a round_robin mbox instance, so the message will be redirected to that mbox. The same for messages of type M2: an instance of retained_msg mbox will be found and the message will be redirected to it.
 
 ## Usage Example
 
