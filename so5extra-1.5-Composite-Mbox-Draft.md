@@ -1,4 +1,4 @@
-# The Problem
+# The problem
 
 Suppose we have an agent-producer that sends messages of different types (e.g. M1 and M2) to a single mbox. And we want to implement different strategies for delivering those messages to actual handlers. For example, we want to have a round_robin mbox for M1 messages, and retained_msg for M2 messages.
 
@@ -6,7 +6,7 @@ The problem is that instances of round_robin and retained_msg mboxes will be sep
 
 So we need some kind of facade mbox that will hide our round_robin and retained_msg mboxes under the hood.
 
-# The Solution
+# The solution
 
 A new mbox added in v1.5.2 provides a solution to that problem in the form of composite-mbox. That mbox can be seen as a dictionary of several independent mboxes with message type as a key.
 
@@ -18,15 +18,19 @@ When a message of type M1 is being sent to a composite-mbox it will seek for a d
 
 Composite-mbox works as a simple conductor: it doesn't hold subscribers and/or delivery filters, it only holds reference to actual mboxes and delegates all actions to the appropriate destinations.
 
-## Usage Example
+## Usage example
 
 Very simple usage of composite-mbox mbox can look like this:
 
 ```cpp
 #include <so_5_extra/mboxes/composite.hpp>
+#include <so_5_extra/mboxes/round_robin.hpp>
+#include <so_5_extra/mboxes/retained_msg.hpp>
 
 #include <so_5/all.hpp>
 
+namespace rr_ns = so_5::extra::round_robin;
+namespace retained_ns = so_5::extra::retained_msg;
 namespace composite_ns = so_5::extra::mboxes::composite;
 
 //
@@ -37,9 +41,6 @@ namespace composite_ns = so_5::extra::mboxes::composite;
 struct msg_data final : public so_5::message_t {...};
 // Message to be used for reporting statistics.
 struct msg_generation_stats final : public so_5::message_t {...};
-// Signals to be used for updating status.
-struct msg_generation_started final : public so_5::message_t {...};
-struct msg_generation_finished final : public so_5::message_t {...};
 
 // Agent that produces the data.
 class data_producer final : public so_5::agent_t
@@ -47,7 +48,7 @@ class data_producer final : public so_5::agent_t
   // Signal for data generation.
   struct msg_generate final : public so_5::signal_t {};
 
-  // Mbox for data spreading.
+  // Mbox for data distribution.
   const so_5::mbox_t distribution_mbox_;
 
   // Timer for data generation.
@@ -72,10 +73,8 @@ private:
   {
     // Generate the next portion of data and related messages.
     // NOTE: all messages are sent to the same mbox.
-    so_5::send<msg_generation_started>(distribution_mbox_);
     ...
     so_5::send<msg_data>(distribution_mbox_, ...);
-    so_5::send<msg_generation_finished>(distribution_mbox_);
     ...
     so_5::send<msg_generation_stats>(distribution_mbox_, ...);
   }
@@ -85,79 +84,71 @@ private:
 // Data consumer part
 //
 
-// All agents receive messages/signals from their direct mboxes.
-
 class data_consumer final : public so_5::agent_t
 {
+  const so_5::mbox_t data_mbox_;
 public:
+  data_consumer(context_t ctx, so_5::mbox_t data_mbox)
+    : so_5::agent_t{std::move(ctx)}
+    , data_mbox_{std::move(data_mbox)}
+  {}
   ...
   void so_define_agent() override
   {
-    so_subscribe_self.event([](mhood_t<msg_data> cmd) { ... });
+    so_subscribe(data_mbox_).event([](mhood_t<msg_data> cmd) { ... });
   }
   ...
-};
-
-class statuses_consumer final : public so_5::agent_t
-{
-public:
-  ...
-  void so_define_agent() override
-  {
-    so_subscribe_self()
-      .event([](mhood_t<msg_generation_started>) {...})
-      .event([](mhood_t<msg_generation_finished>) {...});
-  }
 };
 
 class stats_consumer final : public so_5::agent_t
 {
+  const so_5::mbox_t stats_mbox_;
 public:
+  stats_consumer(context_t ctx, so_5::mbox_t stats_mbox)
+    : so_5::agent_t{std::move(ctx)}
+    , stats_mbox_{std::move(stats_mbox)}
   ...
   void so_define_agent() override
   {
-    so_subscribe_self().event([](mhood_t<msg_generation_stats>) {...});
+    so_subscribe(stats_mbox_).event([](mhood_t<msg_generation_stats>) {...});
   }
 };
 
 ...
 // Creation of producer and consumers.
 env.introduce_coop([](so_5::coop_t & coop) {
-    // Create consumers.
-    auto data_consumer_mbox = coop.make_agent<data_consumer>(...)->so_direct_mbox();
-    auto statuses_consumer_mbox = coop.make_agent<statuses_consumer>(...)->so_direct_mbox();
-    auto stats_consumer_mbox = coop.make_agent<stats_consumer>(...)->so_direct_mbox();
+    // Create actual mboxes.
+    auto data_mbox = rr_ns::make_mbox<>(coop.environment());
+    auto stats_mbox = retained_ns::make_mbox<>(coop.environment());
 
     // Mbox to be used for data distribution.
     auto distribution_mbox =
       // Use MPMC mbox because all messages are sent as immutable.
       composite_ns::multi_consumer_builder(composite_ns::throw_if_not_found())
         // Destinations.
-        .add<msg_data>(data_consumer_mbox)
-        .add<msg_generation_started>(statuses_consumer_mbox)
-        .add<msg_generation_finished>(statuses_consumer_mbox)
-        .add<msg_generation_stats>(stats_consumer_mbox)
+        .add<msg_data>(data_mbox)
+        .add<msg_generation_stats>(stats_mbox)
         // Build the mbox.
         make(coop.environment());
 
-    // Data generator can be created now.
+    // Create agents. Note that we use distribution_mbox for all agents.
+    coop.make_agent<data_consumer>(distribution_mbox);
+    coop.make_agent<stats_consumer>(distribution_mbox);
     coop.make_agent<data_producer>(distribution_mbox);
   });
 ```
 
-## Every Destination is Bound to a Distinct Message Type
+## Every destination is bound to a distinct message type
 
-## Composite Mbox as MPMC or MPSC mbox
+## What to do with messages of unknown type?
+
+## Composite-mbox as MPMC or MPSC mbox
 
 An instance of composite mbox can be created as MPMC or MPSC mbox. It's specified by a parameter to `mbox_builder` function.
 
-## Composite Mbox and Delivery Filters
+## Composite-mbox and delivery filters
 
-Delivery filters are supported, even if first-last-subscriber-notification mbox is used as MPSC mbox.
-
-Please note, that `so_5::agent_t::so_set_delivery_filter_for_mutable_msg` has to be used for filtering mutable messages.
-
-# multi_consumer_builder, single_consumer_builder, and mbox_builder Functions
+# multi_consumer_builder, single_consumer_builder, and mbox_builder functions
 
 There are two main functions for the creation of composite mbox builder:
 
