@@ -288,3 +288,23 @@ mbox_builder(
 ```
 
 ## mbox_builder_t Isn't Thread-Safe Type
+
+An instance of `mbox_builder_t` type returned by `mbox_builder` function (or `multi_consumer_builder`/`single_consumer_builder` functions) can be stored for some (not so long) time. For example:
+
+```c++
+auto builder = so_5::extra::mboxes::composite::multi_consumer_builder(...);
+...
+builder.add<M1>(first_mbox);
+...
+if(some_condition)
+  builder.add<M2>(second_mbox);
+...
+if(third_mbox_available)
+  builder.add<M3>(third_mbox);
+...
+auto mbox = builder.make(env);
+```
+
+The `mbox_builder_t` isn't a thread-safe type. It's assumed that the instance of `mbox_builder_t` will be modified from just one thread.
+
+**NOTE.** An instance of composite-mbox is thread-safe.
