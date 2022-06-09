@@ -1,4 +1,4 @@
-# The problem
+# The Problem
 
 Suppose we have an agent-producer that sends messages of different types (e.g. M1 and M2) to a single mbox. And we want to implement different strategies for delivering those messages to actual handlers. For example, we want to have a round_robin mbox for M1 messages, and retained_msg for M2 messages.
 
@@ -6,7 +6,7 @@ The problem is that instances of round_robin and retained_msg mboxes will be sep
 
 So we need some kind of facade mbox that will hide our round_robin and retained_msg mboxes under the hood.
 
-# The solution
+# The Solution
 
 A new mbox added in v1.5.2 provides a solution to that problem in the form of composite-mbox. That mbox can be seen as a dictionary of several independent mboxes with message type as a key.
 
@@ -18,7 +18,7 @@ When a message of type M1 is being sent to a composite-mbox it will seek for a d
 
 Composite-mbox works as a simple conductor: it doesn't hold subscribers and/or delivery filters, it only holds reference to actual mboxes and delegates all actions to the appropriate destinations.
 
-## Usage example
+## Usage Example
 
 Very simple usage of composite-mbox mbox can look like this:
 
@@ -138,17 +138,17 @@ env.introduce_coop([](so_5::coop_t & coop) {
   });
 ```
 
-## Every destination is bound to a distinct message type
+## Every Destination Is Bound To A Distinct Message Type
 
-## What to do with messages of unknown type?
+## What To Do With Messages Of Unknown Type?
 
-## Composite-mbox as MPMC or MPSC mbox
+## Composite-mbox As MPMC Or MPSC Mbox
 
 An instance of composite mbox can be created as MPMC or MPSC mbox. It's specified by a parameter to `mbox_builder` function.
 
-## Composite-mbox and delivery filters
+## Composite-mbox And Delivery Filters
 
-# multi_consumer_builder, single_consumer_builder, and mbox_builder functions
+# multi_consumer_builder, single_consumer_builder, And mbox_builder Functions
 
 There are two main functions for the creation of composite mbox builder:
 
@@ -172,4 +172,3 @@ mbox_builder(
    so_5::mbox_type_t mbox_type,
    so_5::extra::mboxes::composite::type_not_found_reaction_t type_not_found_reaction);
 ```
-
