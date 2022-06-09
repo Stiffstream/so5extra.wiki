@@ -198,7 +198,7 @@ auto mbox = so_5::extra::mboxes::composite::multi_consumer_builder(
   .make(env);
 ```
 
-### Dropping A Message.
+### Dropping A Message
 
 An attempt to subscribe to messages of unknown type or an attempt to set a delivery filter for messages of unknown type will silently be ignored.
 
@@ -284,3 +284,5 @@ mbox_builder(
    so_5::mbox_type_t mbox_type,
    so_5::extra::mboxes::composite::type_not_found_reaction_t type_not_found_reaction);
 ```
+
+## mbox_builder_t Isn't Thread-Safe Type
