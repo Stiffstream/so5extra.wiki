@@ -170,4 +170,33 @@ auto limited_mbox = so_5::extra::mboxes::inflight_limit::make_mbox<my_msg>(
 
 assert(so_5::mbox_type_t::multi_producer_multi_consumer == limited_mbox->type());
 ```
+## Mutable Messages
+
+If the underlying mbox is MPSC mbox then inflight-limit mbox can handle mutable messages. In that case `so_5::mutable_msg` has to be used for message type, for example:
+
+```c++
+auto mbox = so_5::extra::mboxes::inflight_limit::make_mbox<
+    so_5::mutable_msg<my_msg> >(some_agent->so_direct_mbox(), 5u);
+...
+so_5::send< so_5::mutable_msg<my_msg> >(*some_agent, ...);
+```
+
+# What Does It Mean "A Message In Flight"?
+
+The inflight-limit mbox increments the number of "in-flight" messages when `do_deliver_message` method is called (in other words inside `so_5::send()` function) and decrements the number when processing of the message finishes. So a message is an "in-flight" message when it is between the call of `so_5::send()` and the completion of message processing.
+
+But what does "processing finished" mean?
+
+The processing of a message finishes when: the message is dropped (by any reason) or the event-handler called for processing of that message returns.
+
+Please note that a message can be dropped (discarded) by various reasons, like:
+
+* delivery filters prohibits delivery of that message;
+* a message limit drops or transform the message;
+* the message was revoked (see `so_5::extra::revocable_msg` submodule);
+* and so on.
+
+## "A Message In Flight" And retained-msg Mbox
+
+If the underlying mbox is retained-msg mbox (see `so_5::extra::mboxes::retained_mbox` submodule) then it's possible that the message sent will be in "in-flight" status for a long time. It's because retained-mbox stores the last instance of message sent.
 
