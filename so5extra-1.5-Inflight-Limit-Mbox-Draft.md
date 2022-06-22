@@ -187,7 +187,7 @@ The inflight-limit mbox increments the number of "in-flight" messages when `do_d
 
 But what does "processing finished" mean?
 
-The processing of a message finishes when: the message is dropped (by any reason) or the event-handler called for processing of that message returns.
+The processing of a message finishes when: the message is dropped (by any reason) or the event-handler called for processing of that message returns. It means that if an event-handler is called and is still working then the message is in "in-flight" state until the event-handler completes.
 
 Please note that a message can be dropped (discarded) by various reasons, like:
 
