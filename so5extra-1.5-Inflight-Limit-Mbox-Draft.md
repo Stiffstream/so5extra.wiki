@@ -4,7 +4,7 @@ The purpose of inflight-limit mbox is to limit the number of messages that were 
 
 There are already message limits for agents that allow to protect an agent from messages overflow, but message limits work just for a particular agent. They are not applicable if, for example, several agents are hidden behind some tricky mbox (like round-robin mbox or collecting mbox). The inflight-limit mbox can be used in these cases.
 
-# The Idea An Working Principle
+# The Idea And Working Principle
 
 ## The Idea
 
@@ -151,6 +151,7 @@ auto result_mbox = so_5::extra::mboxes::composite::multi_consumer_builder(
     so_5::extra::mboxes::inflight_limit::make_mbox<second_msg>(dest_mbox, 30u))
   .add<third_msg>(
     so_5::extra::mboxes::inflight_limit::make_mbox<third_msg>(dest_mbox, 2u))
+  // Creation of the result mbox.
   .build(dest_mbox.environment());
 ````
 
