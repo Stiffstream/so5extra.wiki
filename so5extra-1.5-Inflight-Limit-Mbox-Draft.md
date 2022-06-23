@@ -200,3 +200,53 @@ Please note that a message can be dropped (discarded) by various reasons, like:
 
 If the underlying mbox is retained-msg mbox (see `so_5::extra::mboxes::retained_mbox` submodule) then it's possible that the message sent will be in "in-flight" status for a long time. It's because retained-mbox stores the last instance of message sent.
 
+## "A Message In Flight" And Time-Limited Delivery Or Revocable Messages
+
+so5extra contains tools like [an enveloped message with time-limited delivery](so5extra-1.5-Enveloped-Msg-Time-Limited-Delivery) and revocable messages. One might think that those tools reduce the lifetime of the message sent. It's not true, they prohibit the processing of the message in some circumstances, but do not reduce the time needed to deliver the message to the receiver. It can be surprising when such tools are used with an inflight-limit mbox.
+
+Let's see a simple example:
+
+```c++
+class my_agent final : public so_5::agent_t
+{
+  struct demo_signal final : public so_5::signal_t {};
+
+  // An instance of inflight-limit mbox.
+  const so_5::mbox_t limited_mbox_;
+
+public:
+  my_agent(context_t ctx)
+    : so_5::agent_t{std::move(ctx)}
+    , limited_mbox_{
+        so_5::extra::mboxes::inflight_limit::make_mbox<demo_signal>(
+          // Delivery to the direct mbox.
+          so_direct_mbox(),
+          // Just one message can be "in-flight".
+          1u)
+      }
+  {}
+
+  void so_define_agent() override {
+    so_subscribe(limited_mbox_).event([](mhood_t<demo_signal>) {});
+  }
+
+  void so_evt_start() override {
+    // Send the first signal.
+    auto delivery_id = so_5::extra::revocable_msg::send<demo_signal>(limited_mbox_); // (0)
+    // Revoke the signal immediately.
+    delivery_id.revoke(); // (1)
+
+    // Try to send the second signal.
+    so_5::send<demo_signal>(limited_mbox_); // (2)
+  }
+};
+```
+
+Someone may think that the first signal sent will be destroyed and removed from the agent's message queue at the point (1). But it works in a different way.
+
+The signal sent at point (0) will be stored in the agent's message queue in the form of a special envelope.
+
+At the point (1) that special envelope will be marked as "revoked". But it will stay in the queue because there is no way to remove an unprocessed message from the agent's queue in SObjectizer-5. So the message sent at point (0) will stay in the queue and this message will be considered as "in-flight".
+
+Because of that an attempt to send another signal at point (2) will be ignored, e.g. a new signal will be discarded because of the excession of the limit.
+
