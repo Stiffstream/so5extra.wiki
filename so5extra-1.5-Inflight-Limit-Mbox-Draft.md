@@ -198,11 +198,11 @@ Please note that a message can be dropped (discarded) by various reasons, like:
 
 ## "A Message In Flight" And retained-msg Mbox
 
-If the underlying mbox is retained-msg mbox (see `so_5::extra::mboxes::retained_mbox` submodule) then it's possible that the message sent will be in "in-flight" status for a long time. It's because retained-mbox stores the last instance of message sent.
+If the underlying mbox is [retained-msg mbox](https://github.com/Stiffstream/so5extra/wiki/so5extra-1.5-Retained-Mbox) (see `so_5::extra::mboxes::retained_mbox` submodule) then it's possible that the message sent will be in "in-flight" status for a long time. It's because retained-mbox stores the last instance of message sent.
 
 ## "A Message In Flight" And Time-Limited Delivery Or Revocable Messages
 
-so5extra contains tools like [an enveloped message with time-limited delivery](so5extra-1.5-Enveloped-Msg-Time-Limited-Delivery) and revocable messages. One might think that those tools reduce the lifetime of the message sent. It's not true, they prohibit the processing of the message in some circumstances, but do not reduce the time needed to deliver the message to the receiver. It can be surprising when such tools are used with an inflight-limit mbox.
+so5extra contains tools like [an enveloped message with time-limited delivery](so5extra-1.5-Enveloped-Msg-Time-Limited-Delivery) and [revocable messages](so5extra-1.5-Revocable-Messages). One might think that those tools reduce the lifetime of the message sent. It's not true, they prohibit the processing of the message in some circumstances, but do not reduce the time needed to deliver the message to the receiver. It can be surprising when such tools are used with an inflight-limit mbox.
 
 Let's see a simple example:
 
