@@ -1,4 +1,4 @@
-This page describes changes and new features of v.1.5.0.
+This page describes changes and new features of v.1.5.1.
 
 so5extra-1.5.1 depends on SObjectizer-5.7.4. Some parts for so5extra could not be compiled with previous versions of SObjectizer.
 
