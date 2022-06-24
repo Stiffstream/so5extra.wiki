@@ -135,7 +135,7 @@ auto second_limit = so_5::extra::mboxes::inflight_limit::make_mbox<second_msg>(d
 auto third_limit = so_5::extra::mboxes::inflight_limit::make_mbox<third_msg>(dest_mbox, 2u);
 ```
 
-If it's necessary to have just one mbox with several limits for different message types then composite-mbox can be used:
+If it's necessary to have just one mbox with several limits for different message types then [composite-mbox](so5extra-1.5-Composite-Mbox) can be used:
 
 ```c++
 // Actual underlying mbox.
