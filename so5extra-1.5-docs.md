@@ -8,7 +8,7 @@ The actual information about obtaining and using of so5extra can be found in [RE
 
 # What's New?
 
-[v.1.5.1](v.1.5.1), [v.1.5.0](v.1.5.0)
+[v.1.5.2](v.1.5.2), [v.1.5.1](v.1.5.1), [v.1.5.0](v.1.5.0)
 
 # Tutorials
 
