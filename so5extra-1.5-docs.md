@@ -35,3 +35,16 @@ so5extra contains several independed sublibraries:
 * `so_5::extra::shutdowner`. A tool to simplify prevention of SObjectizer shutdown in cases where some agents require more time for graceful shutdown (like storing caches to disk and stuff like that). More information about shutdowner can be found here: [Shutdowner](so5extra-1.5-Shutdowner).
 * `so_5::extra::sync`. A set of tools for performing synchronous interaction between agents (or threads if only mchains are used). More information can be found here: [Synchronous Interaction](so5extra-1.5-Synchronous-Interaction).
 
+# API Reference Manual
+
+If you need an API Reference Manual then you can build it by yourself using the [Doxygen](https://doxygen.nl/) tool:
+
+```sh
+git clone https://github.com/Stiffstream/so5extra
+cd so5extra/dev
+doxygen
+cd doc/html
+index.html
+```
+
+Or you can find an already generated documentation [here](https://stiffstream.com/en/docs/sobjectizer/so_5_extra-1.5/index.html).
