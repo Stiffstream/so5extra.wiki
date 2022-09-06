@@ -191,6 +191,7 @@ so_5::mbox_t create_worker() {
    auto worker = env.make_agent<worker_t>(...);
    auto result = worker->so_direct_mbox();
    env.register_agent_as_coop(std::move(worker));
+   return result;
 }
 ...
 so_5::mbox_t worker_mboxes[] = {
@@ -212,6 +213,7 @@ so_5::mbox_t create_worker() {
    auto worker = env.make_agent<worker_t>(...);
    auto result = worker->so_direct_mbox();
    env.register_agent_as_coop(std::move(worker));
+   return result;
 }
 ...
 std::array<so_5::mbox_t, 5> worker_mboxes{
