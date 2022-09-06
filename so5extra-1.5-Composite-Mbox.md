@@ -164,7 +164,7 @@ At the moment composite-mbox supports the following policies.
 
 ### Redirection To The Default Destination
 
-A user specified a mbox that will be used as the default destination: all messages of unknown types will be redirected to that mbos (subscription attempts and attempts to set a delivery filter will be redirected as well).
+A user specified a mbox that will be used as the default destination: all messages of unknown types will be redirected to that mbox (subscription attempts and attempts to set a delivery filter will be redirected as well).
 
 A composite-mbox with the default destination can be seen this way:
 
