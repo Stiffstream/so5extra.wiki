@@ -14,7 +14,7 @@ class A : public so_5::agent_t {
       ...
    }
    ...
-   void initiate_request(const so_5::mbox_t request_reply_mbox) {
+   void initiate_request(const so_5::mbox_t & request_reply_mbox) {
       // Store mbox. It will be needed later to remove the subscription for reply.
       reply_mbox_ = request_reply_mbox;
       // Create a subscription for reply.
@@ -50,7 +50,7 @@ class A : public so_5::agent_t {
       ...
    }
    ...
-   void initiate_request(const so_5::mbox_t request_reply_mbox) {
+   void initiate_request(const so_5::mbox_t & request_reply_mbox) {
       // Store mbox. It will be needed later to remove the subscription for reply.
       reply_mbox_ = request_reply_mbox;
       // Create subscriptions for reply.
@@ -85,7 +85,7 @@ class A : public so_5::agent_t {
    }
    ... // The same picture for handling successful_* and failed_* reply messages in state2 and state3.
    ...
-   void initiate_request(const so_5::mbox_t request_reply_mbox) {
+   void initiate_request(const so_5::mbox_t & request_reply_mbox) {
       // Store mbox. It will be needed later to remove the subscription for reply.
       reply_mbox_ = request_reply_mbox;
 
@@ -128,7 +128,7 @@ class A : public so_5::agent_t {
    }
    ... // The same picture for handling successful_* and failed_* reply messages in state2 and state3.
    ...
-   void initiate_request(const so_5::mbox_t request_reply_mbox) {
+   void initiate_request(const so_5::mbox_t & request_reply_mbox) {
       // Create subscriptions for reply.
       state1_.event(request_reply_mbox,
             [this, request_reply_mbox](mhood_t<successful_reply_msg> cmd) {
@@ -180,7 +180,7 @@ class A : public so_5::agent_t {
    }
    ... // The same picture for handling successful_* and failed_* reply messages in state2 and state3.
    ...
-   void initiate_request(const so_5::mbox_t request_reply_mbox) {
+   void initiate_request(const so_5::mbox_t & request_reply_mbox) {
       // Create an instance of async operation.
       so_5::extra::async_op::time_unlimited::make(*this)
          // Define event handlers for replies...
