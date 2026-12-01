@@ -6,6 +6,8 @@ Versions 5.3-5.5 of SObjectizer supported synchronous interaction between agents
 
 The `so_5::extra::sync` submodule provides support for synchronous interaction between agents or worker threads (if only mchains are used) in the form of `request_reply_t` message type and `request_reply`, `request_opt_reply` free functions.
 
+Since v.1.6.5 (and SObjectizer-5.8.7) there are also asynchronous methods `ask_value_async` and `ask_opt_value_async` in `request_reply_t` class, as well as free functions `request_reply_async` and `request_opt_reply_async`.
+
 # Header File
 
 All stuff related to synchronous interaction are defined in `so_5_extra/sync/pub.hpp` header file. So to use this functionality it is necessary to include that file and `so_5/all.hpp` file:
@@ -61,6 +63,25 @@ if(reply) {
 
 **Note.** Method `make_reply` can be called only once. An attempt to call `make_reply` several times will lead to an exception.
 
+The `ask_value_async` and `ask_opt_value_async` may be used for asynchronous requests:
+
+```cpp
+// Sending a request and waiting the reply for no more than 15s.
+// An exception will be sent if the reply is not received.
+// The current coroutine will be suspended until the reply arrives.
+my_reply reply = co_await my_request_reply::ask_value_async(handler_mbox, 15s,
+   ...); // All other arguments are goint to my_request's constructor.
+   
+// Sending a request and waiting the reply for no more than 15s.
+// An empty optional will be returned if the reply is not received.
+// The current coroutine will be suspended until the reply arrives.
+std::optional<my_reply> reply = co_await my_request_reply::ask_opt_value_async(handler_mbox, 15s,
+   ...); // All other arguments are goint to my_request's constructor.
+if(reply) {
+   ... // Usage of *reply value.
+}
+```
+
 There is no need to use an alias like `my_requet_reply` as shown above. A request can be issued by `request_reply()` or `request_opt_reply()` free functions:
 
 ```cpp
@@ -78,6 +99,28 @@ if(opt_reply) {
    ... // Usage of *opt_reply value.
 }
 ```
+Or for asynchronous interaction:
+
+```cpp
+// Sending a request and waiting the reply for no more than 15s.
+// An exception will be sent if the reply is not received.
+// The current coroutine will be suspended until the reply arrives.
+my_reply reply = co_await so_5::extra::sync::request_value_async<my_request, my_reply>(
+   handler_mbox, 15s,
+   ...); // All other arguments are goint to my_request's constructor.
+
+// Sending a request and waiting the reply for no more than 15s.
+// An empty optional will be returned if the reply is not received.
+// The current coroutine will be suspended until the reply arrives.
+std::optional<my_reply> opt_reply = co_await
+   so_5::extra::sync::request_opt_value_async<my_request, my_reply>(
+      handler_mbox, 15s,
+      ...); // All other arguments are goint to my_request's constructor.
+if(opt_reply) {
+   ... // Usage of *opt_reply value.
+}
+```
+
 An event handler for a request can be defined that way:
 ```cpp
 void request_handler::on_request(
@@ -137,6 +180,8 @@ When `ask_value()` or `ask_op_value()` method of `request_reply_t<Q,A>` is calle
 Note that the destructor of `request_reply_t<Q,A>` closes the reply mchain. It means that if the `request_reply_t` message won't be handled the reply mchain will be automatically closed and this will awaken `ask_value()`/`ask_opt_value()`.
 
 Note that `request_reply()` and `request_opt_value()` are just shotcuts for `ask_value()` and `ask_opt_value()` methods. Because of that `request_reply()` and `request_opt_value()` work as described above.
+
+When `ask_value_async` or `ask_opt_value_async` method of `request_reply_t<Q,A>` is called the actions are almost the same, but the `so_5::cpp_coro::select` is used for waiting the reply.
 
 # Advanced Topics
 
